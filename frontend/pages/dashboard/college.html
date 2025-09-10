@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OrbitUp — College Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <h1>College Dashboard</h1>
+  <button class="btn-primary" onclick="logout()">Logout</button>
+</header>
+
+<div class="container">
+  <div class="create-event">
+    <h2>Create Event / Competition</h2>
+    <form id="eventForm">
+      <input type="text" name="title" placeholder="Title" required>
+      <input type="date" name="date" required>
+      <input type="text" name="category" placeholder="Category (hackathon/competition)" required>
+      <textarea name="description" placeholder="Description"></textarea>
+      <button type="submit" class="btn-primary">Post Event</button>
+    </form>
+  </div>
+
+  <div class="events">
+    <h2>All Posted Events</h2>
+    <div class="grid" id="eventsGrid"></div>
+  </div>
+</div>
+
+<script>
+  const token = localStorage.getItem('token');
+  if(!token) window.location.href = 'login.html';
+  const payload = JSON.parse(atob(token.split('.')[1]));
+  if(payload.role !== 'college') {
+    if(payload.role === 'student') window.location.href = 'student-dashboard.html';
+    else if(payload.role === 'company') window.location.href = 'company-dashboard.html';
+  }
+
+  async function fetchEvents() {
+    try {
+      const res = await fetch('http://localhost:5000/api/events');
+      const events = await res.json();
+      const grid = document.getElementById('eventsGrid');
+      grid.innerHTML = '';
+      if(events.length === 0) {
+        grid.innerHTML = '<p>No events yet</p>';
+        return;
+      }
+      events.forEach(ev => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <h3>${ev.title}</h3>
+          <div class="meta">${ev.date} • ${ev.organiser}</div>
+          <div class="tag tag-${ev.category}">${ev.category}</div>
+          <p>${ev.description}</p>
+        `;
+        grid.appendChild(card);
+      });
+    } catch(err) {
+      alert('Error loading events: ' + err);
+    }
+  }
+
+  document.getElementById('eventForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const data = Object.fromEntries(new FormData(e.target));
+    data.organiser = payload.email; // auto-assign college
+    try {
+      const res = await fetch('http://localhost:5000/api/events', {
+        method: 'POST',
+        headers: { 
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify(data)
+      });
+      if(res.ok) {
+        alert('Event posted!');
+        e.target.reset();
+        fetchEvents();
+      } else {
+        const json = await res.json();
+        alert(json.error || 'Failed to post event');
+      }
+    } catch(err) {
+      alert('Server error: ' + err);
+    }
+  });
+
+  function logout() {
+    localStorage.removeItem('token');
+    window.location.href = 'login.html';
+  }
+
+  fetchEvents();
+</script>
+
+</body>
+</html>

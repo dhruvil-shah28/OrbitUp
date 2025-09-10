@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OrbitUp — Company Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <h1>Company Dashboard</h1>
+  <button class="btn-primary" onclick="logout()">Logout</button>
+</header>
+
+<div class="container">
+  <div class="create-event">
+    <h2>Post Internship / Opportunity</h2>
+    <form id="jobForm">
+      <input type="text" name="title" placeholder="Title" required>
+      <input type="date" name="date" required>
+      <input type="text" name="category" placeholder="Category (internship/event)" required>
+      <textarea name="description" placeholder="Description"></textarea>
+      <button type="submit" class="btn-primary">Post Opportunity</button>
+    </form>
+  </div>
+
+  <div class="events">
+    <h2>All Opportunities</h2>
+    <div class="grid" id="eventsGrid"></div>
+  </div>
+</div>
+
+<script>
+  const token = localStorage.getItem('token');
+  if(!token) window.location.href = 'login.html';
+  const payload = JSON.parse(atob(token.split('.')[1]));
+  if(payload.role !== 'company') {
+    if(payload.role === 'student') window.location.href = 'student-dashboard.html';
+    else if(payload.role === 'college') window.location.href = 'college-dashboard.html';
+  }
+
+  async function fetchEvents() {
+    try {
+      const res = await fetch('http://localhost:5000/api/events');
+      const events = await res.json();
+      const grid = document.getElementById('eventsGrid');
+      grid.innerHTML = '';
+      if(events.length === 0) {
+        grid.innerHTML = '<p>No opportunities yet</p>';
+        return;
+      }
+      events.forEach(ev => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <h3>${ev.title}</h3>
+          <div class="meta">${ev.date} • ${ev.organiser}</div>
+          <div class="tag tag-${ev.category}">${ev.category}</div>
+          <p>${ev.description}</p>
+        `;
+        grid.appendChild(card);
+      });
+    } catch(err) {
+      alert('Error loading opportunities: ' + err);
+    }
+  }
+
+  document.getElementById('jobForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const data = Object.fromEntries(new FormData(e.target));
+    data.organiser = payload.email; // auto-assign company
+    try {
+      const res = await fetch('http://localhost:5000/api/events', {
+        method: 'POST',
+        headers: { 
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify(data)
+      });
+      if(res.ok) {
+        alert('Opportunity posted!');
+        e.target.reset();
+        fetchEvents();
+      } else {
+        const json = await res.json();
+        alert(json.error || 'Failed to post opportunity');
+      }
+    } catch(err) {
+      alert('Server error: ' + err);
+    }
+  });
+
+  function logout() {
+    localStorage.removeItem('token');
+    window.location.href = 'login.html';
+  }
+
+  fetchEvents();
+</script>
+
+</body>
+</html>

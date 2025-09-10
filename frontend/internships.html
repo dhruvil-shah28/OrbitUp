@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Competitions — OrbitUp</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <nav class="navbar">
+    <a href="index.html">All Events</a>
+    <a href="competitions.html">Competitions</a>
+    <a href="hackathons.html">Hackathons</a>
+    <a href="college.html">College Events</a>
+    <a href="internships.html" class="active">Internships</a>
+  </nav>
+
+  <main>
+    <h1>Internships</h1>
+    <div id="eventsList"></div>
+  </main>
+
+  <script src="events.js"></script>
+  <script>
+    // call fetchEvents filtered by 'competition'
+    fetchEvents('internship');
+  </script>
+</body>
+</html>

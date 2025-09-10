@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OrbitUp — Signup</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* Signup Page Split Layout */
+    .signup-wrapper {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Left Section */
+    .signup-left {
+      flex: 1;
+      background: linear-gradient(135deg, #4A00E0, #0072ff);
+      color: white;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 40px;
+      text-align: center;
+    }
+    .signup-left h1 {
+      font-size: 36px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .signup-left p {
+      font-size: 18px;
+      opacity: 0.9;
+    }
+
+    /* Right Section (Form) */
+    .signup-right {
+      flex: 1;
+      background: #f9fbfd;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 40px;
+    }
+    .signup-box {
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+      width: 100%;
+      max-width: 380px;
+    }
+    .signup-box h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #333;
+    }
+    .signup-box form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .signup-box input,
+    .signup-box select {
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .signup-box input:focus,
+    .signup-box select:focus {
+      border-color: #0072ff;
+    }
+    .btn-primary {
+      background: linear-gradient(90deg, #4A00E0, #0072ff);
+      color: #fff;
+      font-weight: 600;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.3s ease;
+    }
+    .btn-primary:hover {
+      opacity: 0.9;
+    }
+    .signup-box p {
+      text-align: center;
+      font-size: 14px;
+      margin-top: 12px;
+    }
+    .signup-box a {
+      color: #0072ff;
+      text-decoration: none;
+    }
+    .signup-box a:hover {
+      text-decoration: underline;
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .signup-wrapper {
+        flex-direction: column;
+      }
+      .signup-left, .signup-right {
+        flex: none;
+        width: 100%;
+        min-height: 50vh;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Wrapper -->
+  <div class="signup-wrapper">
+
+    <!-- Left Panel -->
+    <div class="signup-left">
+      <h1>OrbitUp</h1>
+      <p>Compete, Connect, Conquer</p>
+    </div>
+    
+    <!-- Right Panel -->
+    <div class="signup-right">
+      <div class="signup-box">
+        <h2>Sign Up</h2>
+        <form id="signupForm">
+          <input type="text" name="name" placeholder="Full Name" required>
+          <input type="email" name="email" placeholder="Email" required>
+          <input type="password" name="password" placeholder="Password" required>
+          <select name="role" required>
+            <option value="">Select Role</option>
+            <option value="student">Student</option>
+            <option value="college">College</option>
+            <option value="company">Company</option>
+          </select>
+          <button type="submit" class="btn-primary">Sign Up</button>
+        </form>
+
+        <p>
+          Already have an account? <a href="login.html">Login</a>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Signup Script -->
+  <script>
+    const form = document.getElementById('signupForm');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const data = Object.fromEntries(new FormData(form));
+
+      try {
+        const res = await fetch('http://localhost:5000/api/auth/signup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+
+        const json = await res.json();
+
+        if (res.ok) {
+          localStorage.setItem('token', json.token);
+          const payload = JSON.parse(atob(json.token.split('.')[1]));
+          if(payload.role === 'student') window.location.href = 'student-dashboard.html';
+          else if(payload.role === 'college') window.location.href = 'college-dashboard.html';
+          else if(payload.role === 'company') window.location.href = 'company-dashboard.html';
+        } else {
+          alert(json.error || 'Signup failed');
+        }
+      } catch(err) {
+        alert('Server error: ' + err);
+      }
+    });
+  </script>
+
+</body>
+</html>

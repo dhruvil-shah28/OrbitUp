@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OrbitUp — Student Dashboard</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* Navbar */
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: linear-gradient(135deg, #4A00E0, #0072ff);
+      padding: 15px 40px;
+      color: white;
+    }
+
+    .navbar h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: bold;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 25px;
+      align-items: center;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: white;
+      font-weight: 500;
+      transition: 0.3s;
+    }
+
+    .nav-links a:hover {
+      color: #ffdf5d;
+    }
+
+    .profile-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #4A00E0;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    /* Hero Section */
+    .hero {
+      text-align: center;
+      padding: 60px 20px;
+      background: #f8f9fa;
+    }
+
+    .hero h2 {
+      font-size: 36px;
+      color: #333;
+      margin-bottom: 10px;
+    }
+
+    .hero p {
+      font-size: 20px;
+      font-family: 'Playfair Display', cursive;
+      font-style: italic;
+      color: #555;
+    }
+
+    /* Events Section */
+    .events {
+      padding: 40px;
+    }
+
+    .events h2 {
+      font-size: 24px;
+      margin-bottom: 20px;
+      color: #333;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: #fff;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    .card h3 {
+      margin: 0 0 10px;
+      color: #4A00E0;
+    }
+
+    .meta {
+      font-size: 14px;
+      color: #777;
+      margin-bottom: 10px;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      margin-bottom: 10px;
+      color: white;
+    }
+
+    .tag-hackathon { background: #ff4757; }
+    .tag-competition { background: #ffa502; }
+    .tag-event { background: #1e90ff; }
+    .tag-internship { background: #2ed573; }
+  </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<div class="navbar">
+  <h1>Welcome to OrbitUp</h1>
+  <div class="nav-links">
+    <a href="#">Events</a>
+    <a href="#">Hackathons</a>
+    <a href="#">Competitions</a>
+    <a href="#">Internships</a>
+    <div class="profile-icon" onclick="logout()">S</div>
+  </div>
+</div>
+
+<!-- Hero Section -->
+<div class="hero">
+  <h2>Welcome to OrbitUp</h2>
+  <p>Compete, Connect, Conquer</p>
+</div>
+
+<!-- Events Section -->
+<div class="events">
+  <h2>Upcoming Events & Opportunities</h2>
+  <div class="grid" id="eventsGrid">
+    <!-- Event cards injected here dynamically -->
+  </div>
+</div>
+
+<script>
+  // check token and role
+  const token = localStorage.getItem('token');
+  if(!token) window.location.href = 'login.html';
+
+  const payload = JSON.parse(atob(token.split('.')[1]));
+  if(payload.role !== 'student') {
+    if(payload.role === 'college') window.location.href = 'college-dashboard.html';
+    else if(payload.role === 'company') window.location.href = 'company-dashboard.html';
+  }
+
+  async function fetchEvents() {
+    try {
+      const res = await fetch('http://localhost:5000/api/events');
+      const events = await res.json();
+      const grid = document.getElementById('eventsGrid');
+      grid.innerHTML = '';
+      if(events.length === 0) {
+        grid.innerHTML = '<p>No events yet</p>';
+        return;
+      }
+      events.forEach(ev => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <h3>${ev.title}</h3>
+          <div class="meta">${ev.date} • ${ev.organiser}</div>
+          <div class="tag tag-${ev.category.toLowerCase()}">${ev.category}</div>
+          <p>${ev.description}</p>
+        `;
+        grid.appendChild(card);
+      });
+    } catch(err) {
+      alert('Error loading events: ' + err);
+    }
+  }
+
+  function logout() {
+    localStorage.removeItem('token');
+    window.location.href = 'login.html';
+  }
+
+  fetchEvents();
+</script>
+
+</body>
+</html>

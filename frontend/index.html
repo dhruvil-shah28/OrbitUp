@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>OrbitUp</title>
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <meta name="theme-color" content="#ff5a00">
+
+  <!-- stylesheet -->
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+    <body>
+  <!-- Navigation Bar -->
+  <nav class="navbar">
+  <div class="logo">OrbitUp</div>
+  <ul>
+    <li><a href="index.html">Home</a></li>
+    <li><a href="competitions.html">Competitions</a></li>
+    <li><a href="events.html">Events</a></li>
+    <li><a href="hackathons.html">Hackathons</a></li>
+    <li><a href="internships.html">Find Internships</a></li>
+  </ul>
+</nav>
+
+
+  <!-- Header -->
+  <header class="site-header">
+    <h1>OrbitUp</h1>
+    <p>Find college events, hackathons & internships!</p>
+  </header>
+
+  <main class="container">
+    <!-- Left column: create form -->
+    <section class="create-event">
+      <h2>Create a test event</h2>
+      <form id="eventForm">
+        <div class="row">
+          <input id="title" type="text" placeholder="Event title" required>
+          <input id="date" type="date" required>
+        </div>
+        <div class="row">
+          <input id="organiser" type="text" placeholder="Organiser / Company">
+          <select id="category">
+            <option value="hackathon">Hackathon</option>
+            <option value="competition">Competition</option>
+            <option value="internship">Internship</option>
+            <option value="event">Event</option>
+          </select>
+        </div>
+        <textarea id="desc" placeholder="Short description"></textarea>
+        <button class="btn-primary" type="submit">Create</button>
+      </form>
+    </section>
+
+    <!-- Right column: events -->
+    <section class="events">
+      <h2>Upcoming</h2>
+      <div id="eventsList" class="grid">
+        <!-- Event cards will be injected here -->
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    OrbitUp — Student build
+  </footer>
+
+  <script src="events.js"></script>
+</body>
+</html>
